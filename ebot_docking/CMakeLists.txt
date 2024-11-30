@@ -25,6 +25,7 @@ find_package(rclpy REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
   "srv/DockSw.srv"
+  "srv/MoveArm.srv"
   #DEPENDENCIES geometry_msgs # Add packages that above messages depend on, in this case geometry_msgs for Sphere.msg
 )
 
@@ -54,7 +55,9 @@ install(
 )
 
 install(PROGRAMS
-	scripts/ebot_docking_boilerplate.py
+  scripts/ebot_docking_boilerplate.py
+  scripts/ebot_docking_service_task2b.py
+  scripts/passing.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

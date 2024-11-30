@@ -22,7 +22,10 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-        "task1b = ur5_control.task1b_boiler_plate:main",
+        "task1b = ur5_control.task1b:main",
+        "obj_pose_estimation = ur5_control.object_pose_estimation:main",
+        "task1b_ = ur5_control.task1b_boiler_plate:main",
+        "task2a = ur5_control.task2a:main",
         ],
     },
 )

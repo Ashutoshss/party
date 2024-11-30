@@ -50,6 +50,10 @@ install(
 
 install(
   PROGRAMS
+  scripts/ebot_nav_cmd.py
+  scripts/nav2_cmd_task1A.py
+  scripts/ebot_nav2_cmd_task2b.py
+  scripts/ebot_nav2_cmd_task3b.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

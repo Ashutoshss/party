@@ -17,7 +17,7 @@ from sensor_msgs.msg import Range
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from tf_transformations import euler_from_quaternion
-from ebot_docking.srv import DockSw  # Import custom service message
+from ebot_docking.srv import DockSw
 import math, statistics
 
 # Define a class for your ROS2 node
