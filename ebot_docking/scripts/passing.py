@@ -85,15 +85,17 @@ class ArmController(Node):
         )
         self.joint_pub = self.create_publisher(JointJog, '/servo_node/delta_joint_cmds', 10)
 
-        ############ Topic SUBSCRIPTIONS ############
-
-
         # Create a ROS2 service for controlling docking behavior, can add another custom service message
         self.arm_control_srv = self.create_service(MoveArm, 'arm_control', self.Arm_control_callback, callback_group=self.callback_group)
 
 
         ############ Constructor VARIABLES/OBJECTS ############
         processing_rate = 0.01
+        self.box_loaded = False
+        self.pick_drop = False
+        self.joint_names = ['shoulder_pan_joint', 'shoulder_lift_joint', 'elbow_joint']
+        self.velocities = [0.0, 0.0, 0.0]
+
         self.all_ids_detect = False
         self.drop_position_found = False
         self.ids = []
@@ -104,8 +106,7 @@ class ArmController(Node):
         self.eef_Transform = []
         self.eef_translation =[0.0, 0.0, 0.0]
         self.eef_rotational = [0.0, 0.0, 0.0]
-        self.joint_names = ['shoulder_pan_joint', 'shoulder_lift_joint', 'elbow_joint']
-        self.velocities = [0.0, 0.0, 0.0]
+        
         self.eef_face_down = False
         self.y_rotated = False
         self.pick_box = False
@@ -118,6 +119,7 @@ class ArmController(Node):
         self.number= 3
 
         self.start_servo_client = self.create_client(Trigger, '/servo_node/start_servo')
+
         while not self.start_servo_client.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('Waiting for /servo_node/start_servo service...')
         self.start_servo()
@@ -179,33 +181,38 @@ class ArmController(Node):
         self.servo_link.call_async(req)
 
     def ur5_process(self):
-        print("lol")
-        if self.add:
-            print("bigLOL")
+        # print("lol from ur5_process")
+        if self.pick_drop:
+            print("hello>>>>>>>>>>>")
+            self.box_loaded = True
+
     def Arm_control_callback(self, request, response):
         # Extract desired docking parameters from the service request
         #
         #
-        self.add = True
+        self.box_loaded = False
         # Reset flags and start the docking process
         #
         #
 
-        # Log a message indicating that docking has started
+        # Log a message indicating that service has started
         self.get_logger().info("Servoing started!")
 
         # Create a rate object to control the loop frequency
         rate = self.create_rate(2, self.get_clock())
 
-        # Wait until the robot is aligned for docking
-        # while not self.done:
-            
-        #     rate.sleep()
+        # Wait until the robot is picking and droping
+        while not self.box_loaded:
+            self.get_logger().info("Waiting for the drop...")
+            self.pick_drop = True
+            rate.sleep()
 
         # Set the service response indicating success
+        self.get_logger().info("droped the box...")         #sufweh idhar id bhi print kar na hai
         response.success = True
-        response.message = "Docking control initiated"
+        response.message = "Arm control initiated"
         return response
+    
 def main(args=None):
     rclpy.init(args=args)
 
