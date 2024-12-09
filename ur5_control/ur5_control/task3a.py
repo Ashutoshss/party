@@ -8,7 +8,7 @@
 *           		    Logistic coBot (LB) Theme (eYRC 2024-25)
 *        		===============================================
 *
-*  This script should be used to implement object pose estimation Task of Logistic coBot (LB) Theme (eYRC 2024-25).
+*  This script should be used to implement Task 1B of Logistic coBot (LB) Theme (eYRC 2024-25).
 *
 *  This software is made available on an "AS IS WHERE IS BASIS".
 *  Licensee/end user indemnifies and will keep e-Yantra indemnified from
@@ -20,7 +20,7 @@
 
 # Team ID:          [ LB_2693 ]
 # Author List:		[ Ashutosh Singh ]
-# Filename:		    object_pose_estimation.py
+# Filename:		    task3a.py
 # Functions:
 #			        [ Comma separated list of functions in this file ]
 # Nodes:		    Add your publishing and subscribing node
@@ -132,9 +132,7 @@ def detect_aruco(image):
  
     ############  CODE  ############
 
-    ###### Filters
     bilateral_filter = cv2.bilateralFilter(image, d=9, sigmaColor=75, sigmaSpace=75)        # more about image filter ->https://docs.opencv.org/4.x/d4/d13/tutorial_py_filtering.html
-    ######
 
     gray_image=cv2.cvtColor(bilateral_filter,cv2.COLOR_BGR2GRAY)
 
@@ -179,7 +177,7 @@ def detect_aruco(image):
                 cv2.putText(image,"center",(x_centerPixel-20,y_centerPixel-20),cv2.FONT_HERSHEY_COMPLEX,0.5,(255,255,255),1,cv2.LINE_AA)
                 cv2.putText(image,f"ids:{id}",centre_pt,cv2.FONT_HERSHEY_COMPLEX,0.5,(255,0,0),1,cv2.LINE_AA) 
                 cv2.circle(image,centre_pt,4,(203, 192, 255),-1)        #to draw a point on the centre of each detected aruco marker
-    cv2.imshow("camera",image)
+    # cv2.imshow("camera",image)
         # cv2.waitKey(0)
 
     # INSTRUCTIONS & HELP : 
@@ -229,9 +227,13 @@ class aruco_tf(Node):
         super().__init__('aruco_tf_publisher')                                          # registering node
 
         ############ Topic SUBSCRIPTIONS ############
+        
 
-        self.color_cam_sub = self.create_subscription(Image, '/camera/camera/color/image_raw', self.colorimagecb, 10)
-        self.depth_cam_sub = self.create_subscription(Image, '/camera/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
+        # self.color_cam_sub = self.create_subscription(Image, '/camera/camera/color/image_raw', self.colorimagecb, 10)
+        # self.depth_cam_sub = self.create_subscription(Image, '/camera/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
+
+        self.color_cam_sub = self.create_subscription(Image, '/camera/color/image_raw', self.colorimagecb, 10)
+        self.depth_cam_sub = self.create_subscription(Image, '/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
 
         ############ Constructor VARIABLES/OBJECTS ############
 
@@ -380,7 +382,7 @@ class aruco_tf(Node):
                 tf_camera_to_aruco = TransformStamped()
                 tf_camera_to_aruco.header.stamp = self.get_clock().now().to_msg()
                 tf_camera_to_aruco.header.frame_id = 'camera_link'
-                tf_camera_to_aruco.child_frame_id = '0bj_'+ str(id[0])     # <------------------ Transform frame id between Camera2Aruco
+                tf_camera_to_aruco.child_frame_id = '0bj_'+ str(id[0])
 
                 tf_camera_to_aruco.transform.translation.x = z
                 tf_camera_to_aruco.transform.translation.y = x
@@ -404,7 +406,7 @@ class aruco_tf(Node):
                     tf_base_to_aruco = TransformStamped()
                     tf_base_to_aruco.header.stamp = self.get_clock().now().to_msg()
                     tf_base_to_aruco.header.frame_id = 'base_link'
-                    tf_base_to_aruco.child_frame_id = 'eYRC##2693_base_'+ str(id[0])     # <------------------ Transform frame id between base_link2Aruco
+                    tf_base_to_aruco.child_frame_id = '2693_base_'+ str(id[0])
 
                     # tf_base_to_aruco.transform.translation.x = -transform.transform.translation.x
                     # tf_base_to_aruco.transform.translation.y = -transform.transform.translation.y
@@ -430,16 +432,17 @@ class aruco_tf(Node):
                     # p=p+3.14
                     y=y-1.57
                     quaternion=quaternion_from_euler(r,p,y)
-                    print(id)
+                    
                     
                     tf_base_to_aruco.transform.rotation.x = quaternion[0]
                     tf_base_to_aruco.transform.rotation.y = quaternion[1]
                     tf_base_to_aruco.transform.rotation.z = quaternion[2]
                     tf_base_to_aruco.transform.rotation.w = quaternion[3]
-                    
-                    print(tf_base_to_aruco.transform.translation.x, tf_base_to_aruco.transform.translation.y, tf_base_to_aruco.transform.translation.z)
-                    print(tf_base_to_aruco.transform.rotation.x, tf_base_to_aruco.transform.rotation.y, tf_base_to_aruco.transform.rotation.z,tf_base_to_aruco.transform.rotation.w)
-                    print("---------------------------------------------------------------------v")
+
+                    # self.get_logger().info(id)
+                    # self.get_logger().info(f"{tf_base_to_aruco.transform.translation.x}, {tf_base_to_aruco.transform.translation.y}, {tf_base_to_aruco.transform.translation.z}")
+                    # self.get_logger().info(f"{tf_base_to_aruco.transform.rotation.x}, {tf_base_to_aruco.transform.rotation.y}, {tf_base_to_aruco.transform.rotation.z},{tf_base_to_aruco.transform.rotation.w}")
+                    # self.get_logger().info("---------------------------------------------------------------------v")
                     self.br.sendTransform(tf_base_to_aruco)
                 except TransformException as ex:
                     self.get_logger().info(f'Could not transform: {ex}')
@@ -523,6 +526,7 @@ if __name__ == '__main__':
     Description:    If the python interpreter is running that module (the source file) as the main program, 
                     it sets the special __name__ variable to have a value “__main__”. 
                     If this file is being imported from another module, __name__ will be set to the module’s name.
+                    You can find more on this here -> https://www.geeksforgeeks.org/what-does-the-if-__name__-__main__-do/
     '''
 
     main()

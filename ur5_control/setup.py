@@ -26,6 +26,7 @@ setup(
         "obj_pose_estimation = ur5_control.object_pose_estimation:main",
         "task1b_ = ur5_control.task1b_boiler_plate:main",
         "task2a = ur5_control.task2a:main",
+        "task3a = ur5_control.task3a:main",
         ],
     },
 )
