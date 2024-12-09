@@ -25,7 +25,7 @@
 #			        [ Comma separated list of functions in this file ]
 # Nodes:		    Add your publishing and subscribing node
 #			        Publishing Topics  - [ /tf ]
-#                   Subscribing Topics - [ /camera/aligned_depth_to_color/image_raw, /etc... ]
+#                   Subscribing Topics - [ /camera/camera/color/image_raw, /camera/camera/aligned_depth_to_color/image_raw ]
 
 
 ################### IMPORT MODULES #######################
@@ -177,7 +177,7 @@ def detect_aruco(image):
                 cv2.putText(image,"center",(x_centerPixel-20,y_centerPixel-20),cv2.FONT_HERSHEY_COMPLEX,0.5,(255,255,255),1,cv2.LINE_AA)
                 cv2.putText(image,f"ids:{id}",centre_pt,cv2.FONT_HERSHEY_COMPLEX,0.5,(255,0,0),1,cv2.LINE_AA) 
                 cv2.circle(image,centre_pt,4,(203, 192, 255),-1)        #to draw a point on the centre of each detected aruco marker
-    # cv2.imshow("camera",image)
+    cv2.imshow("camera",image)
         # cv2.waitKey(0)
 
     # INSTRUCTIONS & HELP : 
@@ -224,16 +224,16 @@ class aruco_tf(Node):
                         You can find more on this topic here -> https://www.w3schools.com/python/python_classes.asp
         '''
 
-        super().__init__('aruco_tf_publisher')                                          # registering node
+        super().__init__('lb_aruco_tf_publisher')                                          # registering node
 
         ############ Topic SUBSCRIPTIONS ############
         
 
-        # self.color_cam_sub = self.create_subscription(Image, '/camera/camera/color/image_raw', self.colorimagecb, 10)
-        # self.depth_cam_sub = self.create_subscription(Image, '/camera/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
+        self.color_cam_sub = self.create_subscription(Image, '/camera/camera/color/image_raw', self.colorimagecb, 10)
+        self.depth_cam_sub = self.create_subscription(Image, '/camera/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
 
-        self.color_cam_sub = self.create_subscription(Image, '/camera/color/image_raw', self.colorimagecb, 10)
-        self.depth_cam_sub = self.create_subscription(Image, '/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
+        # self.color_cam_sub = self.create_subscription(Image, '/camera/color/image_raw', self.colorimagecb, 10)
+        # self.depth_cam_sub = self.create_subscription(Image, '/camera/aligned_depth_to_color/image_raw', self.depthimagecb, 10)
 
         ############ Constructor VARIABLES/OBJECTS ############
 
@@ -439,10 +439,12 @@ class aruco_tf(Node):
                     tf_base_to_aruco.transform.rotation.z = quaternion[2]
                     tf_base_to_aruco.transform.rotation.w = quaternion[3]
 
-                    # self.get_logger().info(id)
+                    # print(id)
+                    # self.get_logger().info(id[0])
                     # self.get_logger().info(f"{tf_base_to_aruco.transform.translation.x}, {tf_base_to_aruco.transform.translation.y}, {tf_base_to_aruco.transform.translation.z}")
                     # self.get_logger().info(f"{tf_base_to_aruco.transform.rotation.x}, {tf_base_to_aruco.transform.rotation.y}, {tf_base_to_aruco.transform.rotation.z},{tf_base_to_aruco.transform.rotation.w}")
                     # self.get_logger().info("---------------------------------------------------------------------v")
+
                     self.br.sendTransform(tf_base_to_aruco)
                 except TransformException as ex:
                     self.get_logger().info(f'Could not transform: {ex}')
@@ -508,7 +510,7 @@ def main():
 
     rclpy.init(args=sys.argv)                                       # initialisation
 
-    node = rclpy.create_node('aruco_tf_process')                    # creating ROS node
+    node = rclpy.create_node('lb_aruco_tf_process')                    # creating ROS node
 
     node.get_logger().info('Node created: Aruco tf process')        # logging information
 
